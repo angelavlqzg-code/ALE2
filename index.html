@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forward AI · Walkthrough Interactivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #050B1A;
+  --bg-mid: #0A1428;
+  --bg-card: rgba(15, 25, 50, 0.6);
+  --bg-card-solid: #0F1932;
+  --border: rgba(120, 160, 220, 0.15);
+  --border-strong: rgba(120, 160, 220, 0.35);
+  --text-1: #E8F0FF;
+  --text-2: #94A8C8;
+  --text-3: #5A7090;
+  --azul: #0046E0;
+  --cyan: #00C8FF;
+  --purple: #8B5CF6;
+  --orange: #FF8A2B;
+  --green: #10E090;
+  --red: #FF4757;
+  --gold: #FFD700;
+  --mono: 'JetBrains Mono', monospace;
+  --display: 'Space Grotesk', sans-serif;
+  --serif: 'Instrument Serif', serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg-deep);
+  color: var(--text-1);
+  font-family: var(--display);
+  font-weight: 300;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0, 70, 224, 0.08), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 80%, rgba(139, 92, 246, 0.06), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(120, 160, 220, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 160, 220, 0.03) 1px, transparent 1px);
+  background-size: 80px 80px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============= TOP BAR ============= */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+.topbar .left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.topbar .left::before {
+  content: '';
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ============= PROGRESS HEADER ============= */
+.progress-header {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+
+.progress-modules {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.module-pill {
+  padding: 10px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--text-3);
+  text-transform: uppercase;
+  position: relative;
+  transition: all 0.4s;
+}
+
+.module-pill .num {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--text-3);
+  letter-spacing: 0;
+  transition: color 0.4s;
+}
+
+.module-pill.done {
+  background: rgba(16, 224, 144, 0.08);
+  border-color: rgba(16, 224, 144, 0.3);
+  color: var(--green);
+}
+.module-pill.done .num { color: var(--green); }
+.module-pill.done .num::after {
+  content: ' ✓';
+  font-size: 12px;
+}
+
+.module-pill.active {
+  background: rgba(0, 0, 0, 0.5);
+  border-color: var(--accent-current);
+  color: var(--accent-current);
+  box-shadow: 0 0 20px rgba(0, 200, 255, 0.15);
+}
+.module-pill.active .num { color: var(--accent-current); }
+
+.progress-bar-container {
+  position: relative;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--purple));
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 0.1em;
+}
+
+/* ============= STAGE ============= */
+.stage {
+  flex: 1;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  position: relative;
+}
+
+.stage-header {
+  padding: 18px 28px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.module-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid var(--accent-current);
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--accent-current);
+  text-transform: uppercase;
+}
+
+.step-counter {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 0.15em;
+  margin-left: auto;
+}
+
+/* ============= STEP CONTENT ============= */
+.step-content {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  min-height: 540px;
+  position: relative;
+}
+
+.step-visual {
+  padding: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.2), transparent);
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+  min-height: 480px;
+}
+
+.step-visual.visual-only {
+  grid-column: 1 / -1;
+  border-right: none;
+}
+
+.step-side {
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.step-side .step-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--accent-current);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.step-side .step-eyebrow::before {
+  content: '◆';
+  font-size: 7px;
+}
+
+.step-side .step-title {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text-1);
+}
+.step-side .step-title em {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--accent-current);
+}
+
+.step-side .step-explanation {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-2);
+  font-weight: 300;
+}
+.step-side .step-explanation strong {
+  color: var(--text-1);
+  font-weight: 500;
+}
+.step-side .step-explanation code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: rgba(0, 200, 255, 0.06);
+  color: var(--cyan);
+  padding: 2px 6px;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 200, 255, 0.15);
+}
+
+.step-side .key-insight {
+  margin-top: auto;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-current) 12%, transparent), transparent);
+  border-left: 3px solid var(--accent-current);
+  border-radius: 0 4px 4px 0;
+}
+
+.step-side .key-insight .label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--accent-current);
+  letter-spacing: 0.2em;
+  margin-bottom: 6px;
+}
+
+.step-side .key-insight .text {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--text-1);
+  line-height: 1.5;
+}
+
+/* Interactive prompts */
+.interaction-prompt {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: rgba(0, 200, 255, 0.06);
+  border: 1px dashed var(--accent-current);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--text-1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.interaction-prompt .icon {
+  font-size: 16px;
+  color: var(--accent-current);
+}
+
+/* ============= NAV CONTROLS ============= */
+.nav-controls {
+  padding: 16px 28px;
+  border-top: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+  display: grid;
+  grid-template-columns: 120px 1fr 120px;
+  gap: 16px;
+  align-items: center;
+}
+
+.nav-btn {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text-1);
+  padding: 10px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.nav-btn:hover:not(:disabled) {
+  border-color: var(--accent-current);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--accent-current);
+}
+.nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.nav-btn.primary {
+  background: var(--accent-current);
+  border-color: var(--accent-current);
+  color: #000;
+  font-weight: 600;
+}
+.nav-btn.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-current) 80%, white);
+}
+
+.nav-center {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-2);
+  letter-spacing: 0.1em;
+}
+
+.nav-hint {
+  display: inline-block;
+  padding: 2px 8px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  margin: 0 3px;
+  color: var(--text-3);
+  font-size: 9px;
+}
+
+/* ============= TRANSITION ============= */
+.step-content.fading {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.step-content {
+  transition: opacity 0.4s ease;
+}
+
+/* ============================ */
+/* ============= VISUAL COMPONENTS ============= */
+/* ============================ */
+
+/* INTRO */
+.intro-stage {
+  text-align: center;
+  position: relative;
+}
+.intro-stage .welcome {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  color: var(--cyan);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+.intro-stage h1 {
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 200;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin-bottom: 24px;
+}
+.intro-stage h1 em {
+  font-family: var(--serif);
+  font-style: italic;
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.intro-stage .modules-preview {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.intro-stage .mod-card {
+  padding: 16px 12px;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  text-align: center;
+}
+.intro-stage .mod-card .num {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  margin-bottom: 6px;
+}
+.intro-stage .mod-card .name {
+  font-family: var(--display);
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+.intro-stage .mod-card .desc {
+  font-size: 10px;
+  color: var(--text-3);
+  font-family: var(--mono);
+  letter-spacing: 0.05em;
+}
+.intro-stage .mod-card.m1 { border-color: var(--cyan); }
+.intro-stage .mod-card.m1 .num { color: var(--cyan); }
+.intro-stage .mod-card.m2 { border-color: var(--azul); }
+.intro-stage .mod-card.m2 .num { color: #4d7eff; }
+.intro-stage .mod-card.m3 { border-color: var(--purple); }
+.intro-stage .mod-card.m3 .num { color: var(--purple); }
+.intro-stage .mod-card.m4 { border-color: var(--orange); }
+.intro-stage .mod-card.m4 .num { color: var(--orange); }
+
+/* CHAOS / PROBLEM */
+.chaos-stage {
+  width: 100%;
+  max-width: 600px;
+}
+.chaos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.chaos-item {
+  background: var(--bg-card-solid);
+  border: 1px solid rgba(255, 71, 87, 0.3);
+  padding: 14px;
+  border-radius: 4px;
+  filter: grayscale(0.4);
+}
+.chaos-item .icon { font-size: 24px; margin-bottom: 8px; opacity: 0.7; }
+.chaos-item .label { font-family: var(--mono); font-size: 10px; color: var(--red); letter-spacing: 0.15em; margin-bottom: 4px; }
+.chaos-item .text { font-size: 11px; color: var(--text-2); line-height: 1.4; }
+
+/* UI MOCKUP */
+.mockup {
+  width: 100%;
+  max-width: 580px;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--accent-current, var(--cyan));
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(0, 200, 255, 0.1);
+}
+.mockup-header {
+  padding: 14px 18px;
+  background: rgba(0, 0, 0, 0.4);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.mockup-title {
+  font-family: var(--display);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-current);
+  letter-spacing: 0.05em;
+}
+.mockup-meta {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-3);
+  letter-spacing: 0.15em;
+}
+.mockup-body { padding: 20px; }
+
+.mockup-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+.mockup-row .left .label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-3);
+  letter-spacing: 0.2em;
+  margin-bottom: 4px;
+}
+.mockup-row .left .value {
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+}
+.mockup-row .badge {
+  background: var(--accent-current, var(--cyan));
+  color: #000;
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.mockup-input {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  cursor: text;
+}
+.mockup-input.active { border-color: var(--accent-current); box-shadow: 0 0 10px rgba(0, 200, 255, 0.2); }
+.mockup-input .label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-3);
+  letter-spacing: 0.2em;
+  margin-bottom: 8px;
+}
+.mockup-input .typed {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--text-1);
+  line-height: 1.5;
+  min-height: 20px;
+}
+.mockup-input .typed::after {
+  content: '|';
+  color: var(--accent-current);
+  animation: blink 0.8s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.mockup-button {
+  width: 100%;
+  padding: 12px;
+  background: var(--accent-current, var(--cyan));
+  color: #000;
+  border: none;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  font-weight: 600;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+.mockup-button:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 200, 255, 0.3); }
+.mockup-button:disabled { opacity: 0.5; cursor: not-allowed; }
+.mockup-button.outline {
+  background: transparent;
+  color: var(--accent-current);
+  border: 1px solid var(--accent-current);
+}
+
+/* WAREHOUSE MAP */
+.warehouse-stage {
+  width: 100%;
+  max-width: 600px;
+  aspect-ratio: 16 / 10;
+  background: rgba(0, 200, 255, 0.04);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  position: relative;
+  background-image:
+    linear-gradient(rgba(0, 200, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 200, 255, 0.08) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+.warehouse-stage .rack {
+  position: absolute;
+  background: rgba(0, 200, 255, 0.12);
+  border: 1px solid rgba(0, 200, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-3);
+  letter-spacing: 0.1em;
+}
+.warehouse-stage .pin {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 16px var(--cyan);
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.warehouse-stage .pin.show {
+  opacity: 1;
+  animation: pinPulse 1.4s infinite;
+}
+.warehouse-stage .pin.show::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--cyan);
+  animation: pinRing 1.4s infinite;
+}
+@keyframes pinPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+@keyframes pinRing { 0%{transform:scale(1);opacity:1} 100%{transform:scale(2.5);opacity:0} }
+.warehouse-stage .info-popup {
+  position: absolute;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--cyan);
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--cyan);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: all 0.4s 0.2s;
+}
+.warehouse-stage .info-popup.show { opacity: 1; transform: translateY(0); }
+.warehouse-stage .info-popup .v { color: #fff; font-family: var(--display); font-size: 12px; }
+
+/* BOM SCANNER INTERACTIVE */
+.bom-stage {
+  width: 100%;
+  max-width: 600px;
+}
+.bom-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.bom-buttons button {
+  padding: 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 600;
+  transition: all 0.2s;
+  border: 1px solid;
+}
+.bom-buttons button.correct {
+  background: rgba(16, 224, 144, 0.1);
+  color: var(--green);
+  border-color: var(--green);
+}
+.bom-buttons button.correct:hover {
+  background: rgba(16, 224, 144, 0.2);
+  box-shadow: 0 0 20px rgba(16, 224, 144, 0.3);
+}
+.bom-buttons button.wrong {
+  background: rgba(255, 71, 87, 0.1);
+  color: var(--red);
+  border-color: var(--red);
+}
+.bom-buttons button.wrong:hover {
+  background: rgba(255, 71, 87, 0.2);
+  box-shadow: 0 0 20px rgba(255, 71, 87, 0.3);
+}
+.bom-result {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border);
+  padding: 24px;
+  border-radius: 4px;
+  text-align: center;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.4s;
+}
+.bom-result.empty .icon { font-size: 32px; color: var(--text-3); opacity: 0.4; }
+.bom-result.empty .text { color: var(--text-3); font-size: 12px; font-family: var(--mono); letter-spacing: 0.1em; }
+.bom-result.success { border-color: var(--green); background: rgba(16, 224, 144, 0.06); }
+.bom-result.success .icon { font-size: 48px; color: var(--green); }
+.bom-result.success .title { font-size: 18px; font-weight: 600; color: var(--green); }
+.bom-result.success .text { color: var(--text-2); font-size: 13px; line-height: 1.5; max-width: 380px; }
+.bom-result.error { border-color: var(--red); background: rgba(255, 71, 87, 0.06); animation: shake 0.4s; }
+.bom-result.error .icon { font-size: 48px; color: var(--red); }
+.bom-result.error .title { font-size: 18px; font-weight: 600; color: var(--red); }
+.bom-result.error .text { color: var(--text-2); font-size: 13px; line-height: 1.5; max-width: 380px; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+/* BLOCKCHAIN LOG */
+.blockchain-stage {
+  width: 100%;
+  max-width: 540px;
+}
+.chain-block {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--cyan);
+  padding: 12px 16px;
+  margin-bottom: 6px;
+  border-radius: 0 4px 4px 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: all 0.3s;
+}
+.chain-block.show { opacity: 1; transform: translateX(0); }
+.chain-block .step-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--cyan);
+  font-weight: 600;
+  width: 24px;
+  text-align: center;
+}
+.chain-block .desc {
+  font-size: 12px;
+  color: var(--text-1);
+}
+.chain-block .desc .meta {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-3);
+  letter-spacing: 0.1em;
+  margin-top: 2px;
+}
+.chain-block .hash {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-3);
+  letter-spacing: 0.05em;
+}
+
+/* AOG TELEMETRY DASHBOARD */
+.telemetry-stage {
+  width: 100%;
+  max-width: 600px;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--azul);
+  border-radius: 6px;
+  padding: 18px;
+}
+.telemetry-stage .head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.telemetry-stage .head .title {
+  font-family: var(--display);
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+.telemetry-stage .head .title .sub {
+  display: block;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-3);
+  letter-spacing: 0.15em;
+  margin-top: 4px;
+}
+.telemetry-stage .alert {
+  background: rgba(255, 71, 87, 0.15);
+  border: 1px solid var(--red);
+  color: var(--red);
+  padding: 5px 10px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.4s 1.8s;
+}
+.telemetry-stage .alert.show { opacity: 1; animation: alertPulse 1s infinite; }
+@keyframes alertPulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,71,87,0.5)} 50%{box-shadow:0 0 0 8px rgba(255,71,87,0)} }
+.telemetry-stage .chart {
+  width: 100%;
+  height: 130px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  position: relative;
+  margin-bottom: 14px;
+}
+.telemetry-stage .chart svg { width: 100%; height: 100%; }
+.telemetry-stage .chart .grid { stroke: rgba(120, 160, 220, 0.1); stroke-width: 0.5; }
+.telemetry-stage .chart .ln {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2;
+  stroke-dasharray: 700;
+  stroke-dashoffset: 700;
+}
+.telemetry-stage .chart.draw .ln { animation: draw 2s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.telemetry-stage .chart .area { fill: url(#redGrad2); opacity: 0; }
+.telemetry-stage .chart.draw .area { animation: fadeIn 1s ease-out forwards 1.5s; }
+@keyframes fadeIn { to { opacity: 0.4; } }
+.telemetry-stage .stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.telemetry-stage .stat {
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.4);
+  border-left: 2px solid var(--red);
+  border-radius: 0 4px 4px 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.telemetry-stage .chart.draw + .stats-row .stat { animation: fadeIn 0.5s ease-out forwards; }
+.telemetry-stage .chart.draw + .stats-row .stat:nth-child(1) { animation-delay: 2s; }
+.telemetry-stage .chart.draw + .stats-row .stat:nth-child(2) { animation-delay: 2.2s; }
+.telemetry-stage .chart.draw + .stats-row .stat:nth-child(3) { animation-delay: 2.4s; }
+.telemetry-stage .stat .lbl {
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--text-3);
+  letter-spacing: 0.15em;
+  margin-bottom: 4px;
+}
+.telemetry-stage .stat .v {
+  font-family: var(--display);
+  font-size: 18px;
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* COST COMPARISON */
+.cost-stage {
+  display: flex;
+  width: 100%;
+  max-width: 700px;
+  gap: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.cost-col {
+  flex: 1;
+  padding: 36px 20px;
+  text-align: center;
+  position: relative;
+}
+.cost-col.green { background: rgba(16, 224, 144, 0.06); border-right: 1px solid var(--border); }
+.cost-col.red { background: rgba(255, 71, 87, 0.06); }
+.cost-col .lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.cost-col.green .lbl { color: var(--green); }
+.cost-col.red .lbl { color: var(--red); }
+.cost-col .big {
+  font-family: var(--display);
+  font-size: clamp(48px, 7vw, 80px);
+  font-weight: 200;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.cost-col.green .big { color: var(--green); }
+.cost-col.red .big { color: var(--red); }
+.cost-col .desc {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 0.1em;
+  margin-top: 8px;
+  text-transform: uppercase;
+}
+
+/* OVERWORK ANALYZER */
+.overwork-stage {
+  width: 100%;
+  max-width: 600px;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--purple);
+  border-radius: 6px;
+  padding: 20px;
+}
+.overwork-stage .scenario {
+  background: rgba(139, 92, 246, 0.06);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  padding: 14px 16px;
+  border-radius: 4px;
+  margin-bottom: 14px;
+}
+.overwork-stage .scenario .lbl {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--purple);
+  letter-spacing: 0.2em;
+  margin-bottom: 8px;
+}
+.overwork-stage .scenario .text {
+  font-style: italic;
+  font-size: 13px;
+  color: var(--text-1);
+  line-height: 1.55;
+}
+.overwork-stage .verdict-area {
+  min-height: 160px;
+}
+.overwork-stage .verdict-card {
+  padding: 16px 18px;
+  border-radius: 4px;
+  border: 1px solid;
+  margin-bottom: 12px;
+}
+.overwork-stage .verdict-card.accept {
+  background: rgba(16, 224, 144, 0.08);
+  border-color: var(--green);
+}
+.overwork-stage .verdict-card.deny {
+  background: rgba(255, 71, 87, 0.08);
+  border-color: var(--red);
+}
+.overwork-stage .verdict-card .verdict {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.overwork-stage .verdict-card.accept .verdict { color: var(--green); }
+.overwork-stage .verdict-card.deny .verdict { color: var(--red); }
+.overwork-stage .verdict-card .stats {
+  display: flex;
+  gap: 18px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-2);
+}
+.overwork-stage .verdict-card .stats strong {
+  color: #fff;
+  font-family: var(--display);
+  margin-left: 4px;
+}
+.overwork-stage .alts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.overwork-stage .alt {
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: var(--mono);
+  text-align: center;
+}
+.overwork-stage .alt .name { font-size: 9px; color: var(--text-3); letter-spacing: 0.1em; margin-bottom: 4px; }
+.overwork-stage .alt .margin { font-family: var(--display); font-size: 14px; color: var(--purple); font-weight: 600; }
+.overwork-stage .placeholder {
+  text-align: center;
+  padding: 30px 20px;
+  color: var(--text-3);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+/* CREW PILOT CARDS */
+.crew-stage {
+  width: 100%;
+  max-width: 580px;
+}
+.pilot-grid {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.pilot-card {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+  border-radius: 4px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.pilot-card:hover { border-color: var(--orange); }
+.pilot-card .avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-deep);
+  border: 1px solid var(--orange);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--orange);
+  font-weight: 600;
+}
+.pilot-card .info .name { font-family: var(--display); font-size: 13px; font-weight: 500; color: #fff; }
+.pilot-card .info .meta { font-family: var(--mono); font-size: 10px; color: var(--text-3); letter-spacing: 0.1em; margin-top: 2px; }
+.pilot-card .status {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  padding: 4px 8px;
+  border-radius: 2px;
+}
+.pilot-card .status.ok { background: rgba(16, 224, 144, 0.15); color: var(--green); border: 1px solid var(--green); }
+.pilot-card .status.warn { background: rgba(255, 138, 43, 0.15); color: var(--orange); border: 1px solid var(--orange); }
+.pilot-card .status.bad { background: rgba(255, 71, 87, 0.15); color: var(--red); border: 1px solid var(--red); }
+.pilot-card.winner {
+  border-color: var(--green);
+  background: linear-gradient(135deg, rgba(16, 224, 144, 0.08), transparent);
+  box-shadow: 0 0 24px rgba(16, 224, 144, 0.2);
+}
+.pilot-card.winner .avatar {
+  border-color: var(--green);
+  color: var(--green);
+}
+.pilot-card.winner::after {
+  content: '✓ ASIGNADO';
+  position: absolute;
+  top: -8px;
+  right: 12px;
+  background: var(--green);
+  color: #000;
+  padding: 2px 8px;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  border-radius: 2px;
+}
+.pilot-card { position: relative; }
+
+/* HOTEL FILTERS */
+.hotel-stage {
+  width: 100%;
+  max-width: 580px;
+}
+.hotel-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.hotel-filter {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  transition: all 0.3s;
+}
+.hotel-filter.active {
+  border-color: var(--green);
+  background: rgba(16, 224, 144, 0.04);
+}
+.hotel-filter .num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-3);
+  font-weight: 600;
+  text-align: center;
+}
+.hotel-filter.active .num { color: var(--green); }
+.hotel-filter .desc { font-size: 12px; color: var(--text-2); }
+.hotel-filter .desc strong { color: #fff; }
+.hotel-filter .icon { font-size: 16px; opacity: 0.4; }
+.hotel-filter.active .icon { opacity: 1; color: var(--green); }
+.hotel-results {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-2);
+  text-align: center;
+  letter-spacing: 0.1em;
+}
+.hotel-results .ok { color: var(--green); }
+
+/* MAP MULTI-BASE */
+.map-base-stage {
+  width: 100%;
+  max-width: 600px;
+  position: relative;
+}
+.map-area {
+  width: 100%;
+  aspect-ratio: 16/10;
+  background: rgba(255, 138, 43, 0.04);
+  border: 1px solid rgba(255, 138, 43, 0.2);
+  border-radius: 4px;
+  position: relative;
+}
+.map-pilot {
+  position: absolute;
+  width: 70px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.map-pilot:hover { transform: scale(1.1); }
+.map-pilot .dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg-card-solid);
+  border: 2px solid var(--orange);
+  margin: 0 auto 6px;
+}
+.map-pilot .city {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--orange);
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
+.map-pilot .meta {
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--text-3);
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+.map-pilot.warn .dot { border-color: var(--red); }
+.map-pilot.warn .city { color: var(--red); }
+.map-pilot.winner .dot {
+  background: var(--green);
+  border-color: var(--green);
+  box-shadow: 0 0 16px var(--green);
+  animation: pinPulse 1.5s infinite;
+}
+.map-pilot.winner .city { color: var(--green); }
+.map-pilot.dest .dot {
+  width: 24px;
+  height: 24px;
+  background: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 24px var(--gold);
+}
+.map-pilot.dest .city { color: var(--gold); font-size: 10px; }
+
+.map-routes svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.law-banner {
+  margin-top: 14px;
+  padding: 12px 18px;
+  background: rgba(255, 215, 0, 0.08);
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+/* ECOSYSTEM CORE */
+.eco-stage {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  aspect-ratio: 16/10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.eco-core {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(0, 200, 255, 0.9), rgba(0, 70, 224, 0.4) 50%, rgba(0, 70, 224, 0.1) 80%);
+  box-shadow: inset -15px -25px 50px rgba(0,0,0,0.6), 0 0 60px rgba(0, 200, 255, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--display);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  font-weight: 600;
+  color: #fff;
+  z-index: 5;
+  position: relative;
+}
+.eco-core::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 200, 255, 0.5);
+  animation: ringExpand 3s infinite;
+}
+.eco-core::after {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 200, 255, 0.2);
+  animation: ringExpand 3s infinite 1s;
+}
+@keyframes ringExpand { 0%{transform:scale(0.95);opacity:0.8} 100%{transform:scale(1.4);opacity:0} }
+
+.eco-mod {
+  position: absolute;
+  width: 130px;
+  background: var(--bg-card-solid);
+  border: 1px solid;
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  z-index: 4;
+}
+.eco-mod.m1 { top: 15%; left: 5%; border-color: var(--cyan); color: var(--cyan); }
+.eco-mod.m2 { bottom: 15%; left: 5%; border-color: var(--azul); color: #4d7eff; }
+.eco-mod.m3 { top: 15%; right: 5%; border-color: var(--purple); color: #b08aff; }
+.eco-mod.m4 { bottom: 15%; right: 5%; border-color: var(--orange); color: var(--orange); }
+.eco-mod .num { font-size: 8px; opacity: 0.7; }
+.eco-mod .name { font-family: var(--display); font-size: 11px; color: #fff; margin-top: 4px; font-weight: 600; }
+
+.eco-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.eco-lines path { stroke-width: 1; fill: none; opacity: 0.4; stroke-dasharray: 3 3; }
+
+/* RECAP */
+.recap-stage {
+  width: 100%;
+  max-width: 700px;
+}
+.recap-stage .head {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.recap-stage .head .label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--accent-current);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.recap-stage .head h2 {
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.recap-stage .head h2 em {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--accent-current);
+}
+.takeaways {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.takeaway {
+  padding: 18px;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-current);
+  border-radius: 0 4px 4px 0;
+}
+.takeaway .check {
+  color: var(--accent-current);
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.takeaway .title {
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #fff;
+}
+.takeaway .text {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+/* FINAL */
+.final-stage {
+  text-align: center;
+  width: 100%;
+  max-width: 720px;
+}
+.final-stage .label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--gold);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+.final-stage h2 {
+  font-family: var(--display);
+  font-size: 36px;
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.final-stage h2 em {
+  font-family: var(--serif);
+  font-style: italic;
+  background: linear-gradient(135deg, var(--cyan), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.final-stage .subtitle {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--text-2);
+  margin-bottom: 28px;
+}
+.numbers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.number-tile {
+  padding: 18px 14px;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+}
+.number-tile .v {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--cyan);
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.number-tile .lbl {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-3);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .step-content { grid-template-columns: 1fr; }
+  .step-visual { border-right: none; border-bottom: 1px solid var(--border); min-height: 320px; }
+  .progress-modules { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .module-pill { padding: 6px 4px; }
+  .module-pill .num { font-size: 12px; }
+  .nav-controls { grid-template-columns: 1fr 1fr; }
+  .nav-center { grid-column: 1 / -1; order: -1; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="topbar">
+    <div class="left">FORWARD AI · WALKTHROUGH INTERACTIVO</div>
+    <div id="topRight">PASO 1 DE 26</div>
+  </div>
+
+  <!-- PROGRESS HEADER -->
+  <div class="progress-header">
+    <div class="progress-modules" id="moduleProgress">
+      <div class="module-pill" data-mod="intro"><span class="num">▸</span>INTRO</div>
+      <div class="module-pill" data-mod="m1" style="--accent-current: var(--cyan)"><span class="num">01</span>ASSET</div>
+      <div class="module-pill" data-mod="m2" style="--accent-current: var(--azul)"><span class="num">02</span>AOG</div>
+      <div class="module-pill" data-mod="m3" style="--accent-current: var(--purple)"><span class="num">03</span>OVERWORK</div>
+      <div class="module-pill" data-mod="m4" style="--accent-current: var(--orange)"><span class="num">04</span>TRIPULACIÓN</div>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-info">
+      <span id="progressLabel">PASO 1 DE 26</span>
+      <span id="progressPercent">0%</span>
+    </div>
+  </div>
+
+  <!-- STAGE -->
+  <div class="stage" id="stage">
+    <div class="stage-header">
+      <span class="module-badge" id="moduleBadge">INTRO</span>
+      <span class="step-counter" id="stepCounter">PASO 0</span>
+    </div>
+
+    <div class="step-content" id="stepContent">
+      <!-- Content injected by JS -->
+    </div>
+
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn">◂ ANTERIOR</button>
+      <div class="nav-center">
+        Usa <span class="nav-hint">←</span> <span class="nav-hint">→</span> para navegar
+      </div>
+      <button class="nav-btn primary" id="nextBtn">SIGUIENTE ▸</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ========================================
+// STEPS DEFINITION
+// ========================================
+const steps = [
+
+  // ===== STEP 0: INTRO =====
+  {
+    module: 'intro',
+    accent: 'var(--cyan)',
+    badge: 'BIENVENIDO',
+    eyebrow: 'WALKTHROUGH INTERACTIVO',
+    title: 'Aprende cómo funciona <em>Forward AI</em>',
+    explanation: 'En los próximos 25 pasos vas a recorrer los 4 módulos del ecosistema. Cada paso tiene una interacción real — no solo lectura. Avanza con tu ritmo. Vuelve atrás cuando quieras.',
+    insight: { label: 'Cómo navegar', text: 'Usa los botones o las flechas del teclado. Cada módulo cierra con un recap de lo aprendido.' },
+    visual: `
+      <div class="intro-stage">
+        <div class="welcome">▸ Tour guiado · 25 pasos · 4 módulos</div>
+        <h1>Una plataforma.<br>4 módulos.<br><em>Un solo ecosistema.</em></h1>
+        <div class="modules-preview" style="margin-top: 32px;">
+          <div class="mod-card m1"><div class="num">MÓDULO 01</div><div class="name">ASSET SHIELD</div><div class="desc">Smart WMS</div></div>
+          <div class="mod-card m2"><div class="num">MÓDULO 02</div><div class="name">AOG SHIELD</div><div class="desc">Predicción IA</div></div>
+          <div class="mod-card m3"><div class="num">MÓDULO 03</div><div class="name">OVERWORK</div><div class="desc">Decision Engine</div></div>
+          <div class="mod-card m4"><div class="num">MÓDULO 04</div><div class="name">TRIPULACIÓN</div><div class="desc">Crew Manager</div></div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===================================================
+  // ============ MÓDULO 01: ASSET SHIELD ==============
+  // ===================================================
+
+  // ===== STEP 1: M1 PROBLEMA =====
+  {
+    module: 'm1',
+    accent: 'var(--cyan)',
+    badge: 'MÓDULO 01 · ASSET SHIELD',
+    eyebrow: 'EL RETO ACTUAL',
+    title: 'En el almacén de hoy, <em>todo es manual</em>',
+    explanation: 'Encontrar una pieza puede tomar <strong>horas</strong>. Una pieza incorrecta puede salir del rack. Y una transferencia entre aviones puede perderse en el papeleo. <strong>Asset Shield</strong> resuelve los tres problemas a la vez.',
+    insight: { label: 'El reto en cifras', text: '4 problemas críticos que cuestan tiempo, dinero y trazabilidad cada día.' },
+    visual: `
+      <div class="chaos-stage">
+        <div class="chaos-grid">
+          <div class="chaos-item"><div class="icon">📋</div><div class="label">BITÁCORA MANUAL</div><div class="text">Pieza fallada · 14:23. Confirmar con jefe taller.</div></div>
+          <div class="chaos-item"><div class="icon">📊</div><div class="label">EXCEL DESACTUALIZADO</div><div class="text">P/N 4720-A · ¿stock 3 o 5? Última edición: hace 6 días.</div></div>
+          <div class="chaos-item"><div class="icon">📱</div><div class="label">WHATSAPP SIN RESPUESTA</div><div class="text">"¿Tienen el sello?" leído 11:42 · sin respuesta.</div></div>
+          <div class="chaos-item"><div class="icon">📞</div><div class="label">2H DE BÚSQUEDA</div><div class="text">"Búscala en otro rack" · llamada TLC → CUN.</div></div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===== STEP 2: M1 LOGIN OT =====
+  {
+    module: 'm1',
+    accent: 'var(--cyan)',
+    badge: 'MÓDULO 01 · ASSET SHIELD',
+    eyebrow: 'PASO 1 DE 4',
+    title: 'El mecánico <em>se identifica</em>',
+    explanation: 'El día empieza con un login simple. El mecánico selecciona la <strong>Orden de Trabajo</strong> que va a ejecutar. Esto es importante — porque a partir de aquí, el sistema sabe <strong>qué piezas debe poder retirar y cuáles no</strong>.',
+    insight: { label: 'Por qué importa', text: 'Sin OT activa, el mecánico no puede sacar nada del almacén. Cero excepciones.' },
+    visual: `
+      <div class="mockup">
+        <div class="mockup-header">
+          <div class="mockup-title">🛡 ASSET SHIELD · SMART WMS</div>
+          <div class="mockup-meta">v2.4 · ALE TOLUCA</div>
+        </div>
+        <div class="mockup-body">
+          <div class="mockup-row">
+            <div class="left"><div class="label">MECÁNICO</div><div class="value">Juan Pérez García</div></div>
+            <div class="badge">ALE-MX-04827</div>
+          </div>
+          <div class="mockup-row">
+            <div class="left"><div class="label">ORDEN DE TRABAJO</div><div class="value">OT-472 · Revisión de Frenos</div></div>
+            <div class="badge">CONFIRMADA</div>
+          </div>
+          <div class="mockup-row">
+            <div class="left"><div class="label">AERONAVE</div><div class="value">XA-VIP · Learjet 45</div></div>
+            <div class="badge">ASIGNADA</div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===== STEP 3: M1 MAPEO INTERACTIVO =====
+  {
+    module: 'm1',
+    accent: 'var(--cyan)',
+    badge: 'MÓDULO 01 · ASSET SHIELD',
+    eyebrow: 'PASO 2 DE 4',
+    title: 'El almacén se vuelve <em>un GPS</em>',
+    explanation: 'El sistema le muestra al mecánico exactamente dónde está la pieza. <strong>Las antenas RFID de techo</strong> rastrean cada componente en tiempo real, en coordenadas X,Y. Lo que tomaba horas ahora toma segundos.',
+    insight: { label: 'Pruébalo', text: 'Haz clic en "Buscar pieza" para ver cómo el sistema localiza el componente al instante.' },
+    interaction: { type: 'click-locate', prompt: 'Haz clic en BUSCAR PIEZA para ver la magia' },
+    visual: `
+      <div style="display:flex; flex-direction:column; gap:14px; align-items:center; width:100%; max-width:600px;">
+        <div class="warehouse-stage" id="warehouseStage">
+          <div class="rack" style="top:15%; left:8%; width:25%; height:12%;">RACK 1</div>
+          <div class="rack" style="top:35%; left:8%; width:25%; height:12%;">RACK 2</div>
+          <div class="rack" style="top:55%; left:8%; width:25%; height:12%;">RACK 3</div>
+          <div class="rack" style="top:15%; left:38%; width:25%; height:12%;">RACK 4</div>
+          <div class="rack" style="top:35%; left:38%; width:25%; height:12%;">RACK 5</div>
+          <div class="rack" style="top:55%; left:38%; width:25%; height:12%;">RACK 6</div>
+          <div class="rack" style="top:15%; right:8%; width:25%; height:12%;">RACK 7</div>
+          <div class="rack" style="top:35%; right:8%; width:25%; height:12%;">RACK 8</div>
+          <div class="rack" style="top:55%; right:8%; width:25%; height:12%;">RACK 9</div>
+          <div class="pin" id="warehousePin" style="top:38%; left:43%;"></div>
+          <div class="info-popup" id="warehousePopup" style="bottom:12%; right:8%;">
+            <div>📍 PIEZA LOCALIZADA</div>
+            <div class="v">Pasillo 4 · Rack 5</div>
+            <div class="v">Nivel 1 · Stock: 3</div>
+          </div>
+        </div>
+        <button class="mockup-button" id="locateBtn" style="max-width:240px;">▸ BUSCAR PIEZA P/N 4720-A</button>
+      </div>
+    `,
+    onMount: () => {
+      const btn = document.getElementById('locateBtn');
+      const pin = document.getElementById('warehousePin');
+      const popup = document.getElementById('warehousePopup');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          pin.classList.add('show');
+          popup.classList.add('show');
+          btn.textContent = '✓ PIEZA LOCALIZADA';
+          btn.disabled = true;
+        });
+      }
+    }
+  },
+
+  // ===== STEP 4: M1 BOM INTERACTIVO =====
+  {
+    module: 'm1',
+    accent: 'var(--cyan)',
+    badge: 'MÓDULO 01 · ASSET SHIELD',
+    eyebrow: 'PASO 3 DE 4',
+    title: 'BOM Enforcement · <em>el candado lógico</em>',
+    explanation: 'El mecánico escanea la pieza. Si <strong>corresponde</strong> a la OT activa, el portal se abre. Si <strong>no corresponde</strong>, el sistema bloquea la salida y notifica al supervisor por WhatsApp. Ningún componente sale sin estar autorizado.',
+    insight: { label: 'Pruébalo', text: 'Intenta escanear ambas opciones. Verás qué pasa cuando intentas sacar algo que no pertenece a la OT.' },
+    interaction: { type: 'choice', prompt: 'Elige una pieza para escanear' },
+    visual: `
+      <div class="bom-stage">
+        <div style="text-align:center; margin-bottom:14px; font-family:var(--mono); font-size:10px; color:var(--text-3); letter-spacing:0.2em;">▸ ESCANEA UNA PIEZA · OT-472 (REVISIÓN DE FRENOS)</div>
+        <div class="bom-buttons">
+          <button class="correct" id="bomCorrect">✓ Pastilla freno<br>P/N 4720-A</button>
+          <button class="wrong" id="bomWrong">✗ Pantalla aviónica<br>P/N 8821-B</button>
+        </div>
+        <div class="bom-result empty" id="bomResult">
+          <div class="icon">⊙</div>
+          <div class="text">Esperando escaneo...</div>
+        </div>
+      </div>
+    `,
+    onMount: () => {
+      const result = document.getElementById('bomResult');
+      const correct = document.getElementById('bomCorrect');
+      const wrong = document.getElementById('bomWrong');
+      if (correct) correct.addEventListener('click', () => {
+        result.className = 'bom-result success';
+        result.innerHTML = `
+          <div class="icon">✓</div>
+          <div class="title">SALIDA AUTORIZADA</div>
+          <div class="text">P/N 4720-A pertenece a OT-472. Portal abierto. Movimiento registrado en el log con hash.</div>
+        `;
+      });
+      if (wrong) wrong.addEventListener('click', () => {
+        result.className = 'bom-result error';
+        result.innerHTML = `
+          <div class="icon">⚠</div>
+          <div class="title">ACCESO DENEGADO</div>
+          <div class="text">P/N 8821-B NO pertenece a la OT activa. Portal bloqueado. Alerta enviada al jefe de taller por WhatsApp. Incidente registrado.</div>
+        `;
+      });
+    }
+  },
+
+  // ===== STEP 5: M1 BLOCKCHAIN =====
+  {
+    module: 'm1',
+    accent: 'var(--cyan)',
+    badge: 'MÓDULO 01 · ASSET SHIELD',
+    eyebrow: 'PASO 4 DE 4',
+    title: 'Cada movimiento queda <em>firmado</em>',
+    explanation: 'Cada acción del componente — localizado, removido, instalado — queda firmada con un <strong>hash blockchain</strong>. El pedigrí de cada pieza está blindado para auditorías AFAC y FAA. Trazabilidad total, sin posibilidad de manipulación.',
+    insight: { label: 'Por qué importa', text: 'En aviación, demostrar el origen y el camino de cada componente no es un lujo — es la ley.' },
+    interaction: { type: 'click-build', prompt: 'Haz clic para reproducir el log de trazabilidad' },
+    visual: `
+      <div class="blockchain-stage">
+        <div style="text-align:center; margin-bottom:12px; font-family:var(--mono); font-size:10px; color:var(--text-3); letter-spacing:0.2em;">▸ LOG DE TRAZABILIDAD · COMPONENTE P/N 4720-A</div>
+        <div id="chainContainer">
+          <div class="chain-block" data-id="1"><div class="step-num">01</div><div class="desc">Pieza localizada en almacén<div class="meta">Pasillo 4 · Rack 5 · 09:42:18</div></div><div class="hash">0x8f4a...c2d1</div></div>
+          <div class="chain-block" data-id="2"><div class="step-num">02</div><div class="desc">Mecánico Juan Pérez autorizado<div class="meta">OT-472 · ALE-MX-04827 · 09:43:02</div></div><div class="hash">0xb721...a948</div></div>
+          <div class="chain-block" data-id="3"><div class="step-num">03</div><div class="desc">Pieza retirada del rack<div class="meta">Cruzó portal con OT válida · 09:43:51</div></div><div class="hash">0xc012...d3f7</div></div>
+          <div class="chain-block" data-id="4"><div class="step-num">04</div><div class="desc">Componente instalado en aeronave<div class="meta">XA-VIP · Learjet 45 · 10:18:33</div></div><div class="hash">0xe5a8...b016</div></div>
+          <div class="chain-block" data-id="5"><div class="step-num">05</div><div class="desc">Aeronave legal para despachar<div class="meta">Firma digital del PIC · 10:42:09</div></div><div class="hash">0xa9c7...f221</div></div>
+        </div>
+        <button class="mockup-button" id="playChain" style="margin-top:14px;">▸ REPRODUCIR LOG</button>
+      </div>
+    `,
+    onMount: () => {
+      const btn = document.getElementById('playChain');
+      const blocks = document.querySelectorAll('.chain-block');
+      if (btn) btn.addEventListener('click', () => {
+        blocks.forEach(b => b.classList.remove('show'));
+        btn.disabled = true;
+        btn.textContent = '▸ REPRODUCIENDO...';
+        blocks.forEach((b, i) => setTimeout(() => b.classList.add('show'), i * 350));
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = '↻ REPRODUCIR DE NUEVO';
+        }, blocks.length * 350 + 500);
+      });
+    }
+  },
+
+  // ===== STEP 6: M1 RECAP =====
+  {
+    module: 'm1',
+    accent: 'var(--cyan)',
+    badge: 'MÓDULO 01 · RECAP',
+    eyebrow: '✓ COMPLETASTE EL MÓDULO 01',
+    title: 'Lo que aprendiste de <em>Asset Shield</em>',
+    explanation: 'Asset Shield convierte el almacén en un sistema con <strong>memoria, lógica y autoridad</strong>. Cada pieza sabe dónde está, a quién pertenece y a qué orden corresponde. <strong>Cero piezas perdidas. Cero piezas mal asignadas. Cero auditorías fallidas.</strong>',
+    insight: { label: 'Próximo módulo', text: 'AOG Shield: cómo evitar que un avión quede en tierra antes de que falle.' },
+    visual: `
+      <div class="recap-stage">
+        <div class="head">
+          <div class="label">▸ Resumen del módulo 01</div>
+          <h2>4 capacidades clave de <em>Asset Shield</em></h2>
+        </div>
+        <div class="takeaways">
+          <div class="takeaway"><div class="check">✓</div><div class="title">Mapeo X,Y en tiempo real</div><div class="text">Antenas RFID de techo. Cada pieza ubicada en pasillo · rack · nivel.</div></div>
+          <div class="takeaway"><div class="check">✓</div><div class="title">BOM Enforcement</div><div class="text">Solo salen piezas correlacionadas con una OT activa. Lo demás se bloquea.</div></div>
+          <div class="takeaway"><div class="check">✓</div><div class="title">Modo Hangar</div><div class="text">Transferencia entre aeronaves auditada — la pieza nunca pierde su historia.</div></div>
+          <div class="takeaway"><div class="check">✓</div><div class="title">Trazabilidad blockchain</div><div class="text">Cada movimiento firmado con hash. Auditoría AFAC y FAA blindada.</div></div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===================================================
+  // ============ MÓDULO 02: AOG SHIELD ================
+  // ===================================================
+
+  // ===== STEP 7: M2 PROBLEMA =====
+  {
+    module: 'm2',
+    accent: 'var(--azul)',
+    badge: 'MÓDULO 02 · AOG SHIELD',
+    eyebrow: 'EL RETO ACTUAL',
+    title: 'Un AOG sorpresa cuesta <em>10× más</em>',
+    explanation: 'AOG significa <strong>Aircraft On Ground</strong> — un avión detenido por una falla. Hoy en ALE, los AOGs ocurren <strong>sin aviso</strong>: a media operación, fuera de base, con pasajeros esperando. AOG Shield cambia el juego: predice la falla antes de que ocurra.',
+    insight: { label: 'La diferencia', text: 'Planificado: $5K. Sorpresa: $50K. Diez veces más caro y diez veces más estresante.' },
+    visual: `
+      <div class="cost-stage">
+        <div class="cost-col green">
+          <div class="lbl">PLANIFICADO</div>
+          <div class="big">$5K</div>
+          <div class="desc">por evento</div>
+        </div>
+        <div class="cost-col red">
+          <div class="lbl">AOG SORPRESA</div>
+          <div class="big">$50K</div>
+          <div class="desc">por evento · 10×</div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===== STEP 8: M2 TELEMETRÍA =====
+  {
+    module: 'm2',
+    accent: 'var(--azul)',
+    badge: 'MÓDULO 02 · AOG SHIELD',
+    eyebrow: 'PASO 1 DE 3',
+    title: 'El avión <em>habla</em> con el sistema',
+    explanation: 'Cada vez que un avión vuela, su <strong>caja negra (FDR)</strong> y los reportes <strong>ACARS</strong> capturan miles de datos: presiones, temperaturas, ciclos. AOG Shield se conecta a esos datos en cada aterrizaje.',
+    insight: { label: 'Cómo funciona', text: 'No requiere instalar nada nuevo en el avión. Usa los datos que ya genera la operación normal.' },
+    visual: `
+      <div style="text-align:center; width:100%; max-width:520px;">
+        <div style="font-family:var(--mono); font-size:10px; color:var(--azul); letter-spacing:0.2em; margin-bottom:24px;">▸ FUENTES DE TELEMETRÍA</div>
+        <div style="display:flex; gap:20px; justify-content:center; align-items:center; margin-bottom:24px;">
+          <div style="background:var(--bg-card-solid); border:1px solid var(--azul); padding:16px 20px; border-radius:6px; text-align:left; min-width:140px;">
+            <div style="font-family:var(--mono); font-size:9px; color:var(--text-3); letter-spacing:0.2em;">ACARS</div>
+            <div style="font-family:var(--display); font-size:14px; color:#fff; margin-top:4px;">Reportes en vuelo</div>
+            <div style="font-family:var(--mono); font-size:10px; color:var(--azul); margin-top:6px;">presión · temp · ciclos</div>
+          </div>
+          <div style="font-size:24px; color:var(--azul);">+</div>
+          <div style="background:var(--bg-card-solid); border:1px solid var(--azul); padding:16px 20px; border-radius:6px; text-align:left; min-width:140px;">
+            <div style="font-family:var(--mono); font-size:9px; color:var(--text-3); letter-spacing:0.2em;">FDR</div>
+            <div style="font-family:var(--display); font-size:14px; color:#fff; margin-top:4px;">Caja negra</div>
+            <div style="font-family:var(--mono); font-size:10px; color:var(--azul); margin-top:6px;">datos completos</div>
+          </div>
+        </div>
+        <div style="font-size:24px; color:var(--azul); margin-bottom:14px;">▼</div>
+        <div style="background:linear-gradient(135deg, rgba(0,70,224,0.15), transparent); border:1px solid var(--azul); padding:18px; border-radius:6px;">
+          <div style="font-family:var(--mono); font-size:10px; color:var(--azul); letter-spacing:0.2em;">FORWARD AI CORE</div>
+          <div style="font-family:var(--display); font-size:14px; color:#fff; margin-top:6px;">Análisis predictivo activo</div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===== STEP 9: M2 ANÁLISIS PREDICTIVO INTERACTIVO =====
+  {
+    module: 'm2',
+    accent: 'var(--azul)',
+    badge: 'MÓDULO 02 · AOG SHIELD',
+    eyebrow: 'PASO 2 DE 3',
+    title: 'La IA <em>detecta lo invisible</em>',
+    explanation: 'La IA cruza el historial completo de la pieza con los últimos 3 ciclos de presurización. Detecta <strong>microgrietas</strong> que el ojo humano no ve. Y le da al equipo de mantenimiento una ventana de <strong>24 horas</strong> para actuar antes de que falle.',
+    insight: { label: 'Pruébalo', text: 'Haz clic en "Analizar" para ver cómo la IA dibuja la curva de degradación del componente.' },
+    interaction: { type: 'click-analyze', prompt: 'Haz clic en ANALIZAR para ver el análisis' },
+    visual: `
+      <div style="width:100%; max-width:600px; display:flex; flex-direction:column; gap:14px; align-items:center;">
+        <div class="telemetry-stage">
+          <div class="head">
+            <div class="title">📡 ANÁLISIS PREDICTIVO<span class="sub">Sello neumático · presión interna</span></div>
+            <div class="alert" id="aogAlert">⚠ FALLA 85% · 24H</div>
+          </div>
+          <div class="chart" id="aogChart">
+            <svg viewBox="0 0 600 130" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="redGrad2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FF4757" stop-opacity="0.5"/>
+                  <stop offset="100%" stop-color="#FF4757" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <line class="grid" x1="0" y1="32" x2="600" y2="32"/>
+              <line class="grid" x1="0" y1="65" x2="600" y2="65"/>
+              <line class="grid" x1="0" y1="98" x2="600" y2="98"/>
+              <path class="ln" d="M 0 25 Q 100 32, 200 50 T 400 90 T 600 115"/>
+              <path class="area" d="M 0 25 Q 100 32, 200 50 T 400 90 T 600 115 L 600 130 L 0 130 Z"/>
+            </svg>
+          </div>
+          <div class="stats-row">
+            <div class="stat"><div class="lbl">SALUD</div><div class="v">15%</div></div>
+            <div class="stat"><div class="lbl">PROBABILIDAD FALLA</div><div class="v">85%</div></div>
+            <div class="stat"><div class="lbl">VENTANA</div><div class="v">24h</div></div>
+          </div>
+        </div>
+        <button class="mockup-button" id="analyzeBtn" style="max-width:240px;">▸ ANALIZAR CON IA</button>
+      </div>
+    `,
+    onMount: () => {
+      const btn = document.getElementById('analyzeBtn');
+      const chart = document.getElementById('aogChart');
+      const alert = document.getElementById('aogAlert');
+      if (btn) btn.addEventListener('click', () => {
+        chart.classList.add('draw');
+        setTimeout(() => alert.classList.add('show'), 1800);
+        btn.disabled = true;
+        btn.textContent = '✓ ANÁLISIS COMPLETO';
+      });
+    }
+  },
+
+  // ===== STEP 10: M2 PLAN AUTOMÁTICO =====
+  {
+    module: 'm2',
+    accent: 'var(--azul)',
+    badge: 'MÓDULO 02 · AOG SHIELD',
+    eyebrow: 'PASO 3 DE 3',
+    title: 'AOG Shield <em>habla con</em> Asset Shield',
+    explanation: 'Aquí está la magia del ecosistema: AOG Shield no solo detecta. <strong>Activa el plan completo automáticamente</strong>. Consulta el inventario en Asset Shield, localiza la pieza, genera la orden de trabajo y reserva el componente — todo sin intervención humana.',
+    insight: { label: 'El handshake', text: 'Detección + localización + reserva = un solo flujo. El operador solo aprueba.' },
+    visual: `
+      <div style="width:100%; max-width:580px; display:flex; flex-direction:column; gap:12px;">
+        <div style="background:var(--bg-card-solid); border:1px solid var(--azul); padding:14px 18px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-family:var(--mono); font-size:9px; color:var(--azul); letter-spacing:0.2em;">PASO 1 · AOG SHIELD</div>
+            <div style="font-family:var(--display); font-size:13px; color:#fff; margin-top:4px;">Falla detectada en sello neumático</div>
+          </div>
+          <div style="color:var(--azul); font-size:18px;">⚠</div>
+        </div>
+        <div style="text-align:center; color:var(--text-3); font-family:var(--mono); font-size:10px; letter-spacing:0.2em;">▼ CONSULTA AUTOMÁTICA ▼</div>
+        <div style="background:var(--bg-card-solid); border:1px solid var(--cyan); padding:14px 18px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-family:var(--mono); font-size:9px; color:var(--cyan); letter-spacing:0.2em;">PASO 2 · ASSET SHIELD</div>
+            <div style="font-family:var(--display); font-size:13px; color:#fff; margin-top:4px;">Pieza localizada en Toluca · Pasillo 4</div>
+          </div>
+          <div style="color:var(--cyan); font-size:18px;">📍</div>
+        </div>
+        <div style="text-align:center; color:var(--text-3); font-family:var(--mono); font-size:10px; letter-spacing:0.2em;">▼ ACCIÓN AUTOMÁTICA ▼</div>
+        <div style="background:linear-gradient(135deg, rgba(16,224,144,0.1), transparent); border:1px solid var(--green); padding:18px; border-radius:6px; text-align:center;">
+          <div style="font-family:var(--mono); font-size:9px; color:var(--green); letter-spacing:0.2em;">PASO 3 · SISTEMA</div>
+          <div style="font-family:var(--display); font-size:18px; color:var(--green); margin-top:6px; font-weight:600;">✓ OT GENERADA · PIEZA APARTADA</div>
+          <div style="font-family:var(--mono); font-size:10px; color:var(--text-2); margin-top:10px; letter-spacing:0.05em;">AHORRO: $45,000 USD · AOG EVITADO</div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===== STEP 11: M2 RECAP =====
+  {
+    module: 'm2',
+    accent: 'var(--azul)',
+    badge: 'MÓDULO 02 · RECAP',
+    eyebrow: '✓ COMPLETASTE EL MÓDULO 02',
+    title: 'Lo que aprendiste de <em>AOG Shield</em>',
+    explanation: 'AOG Shield convierte la operación de <strong>reactiva a predictiva</strong>. Detecta fallas antes de que ocurran, calcula el costo de no actuar, y arma el plan completo conectándose a Asset Shield. <strong>Un solo evento evitado paga el sistema.</strong>',
+    insight: { label: 'Próximo módulo', text: 'Overwork: cuándo aceptar una misión y cuándo decir que no — con justificación financiera.' },
+    visual: `
+      <div class="recap-stage">
+        <div class="head">
+          <div class="label">▸ Resumen del módulo 02</div>
+          <h2>3 capacidades clave de <em>AOG Shield</em></h2>
+        </div>
+        <div class="takeaways">
+          <div class="takeaway"><div class="check">✓</div><div class="title">Telemetría ACARS + FDR</div><div class="text">Usa datos que el avión ya genera. Cero hardware nuevo.</div></div>
+          <div class="takeaway"><div class="check">✓</div><div class="title">IA predictiva</div><div class="text">Detecta microgrietas y degradación 24h antes de la falla.</div></div>
+          <div class="takeaway"><div class="check">✓</div><div class="title">Plan automático</div><div class="text">Localiza la pieza, genera OT y aparta componente — sin intervención humana.</div></div>
+          <div class="takeaway"><div class="check">✓</div><div class="title">Ahorro 10×</div><div class="text">$5K planificado vs $50K en emergencia. Payback en ~7 meses.</div></div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===================================================
+  // ============ MÓDULO 03: OVERWORK ==================
+  // ===================================================
+
+  // ===== STEP 12: M3 PROBLEMA =====
+  {
+    module: 'm3',
+    accent: 'var(--purple)',
+    badge: 'MÓDULO 03 · OVERWORK',
+    eyebrow: 'EL RETO ACTUAL',
+    title: '¿Sale más caro <em>el caldo que las albóndigas?</em>',
+    explanation: 'Cada misión urgente trae costos extras: overtime, reposicionamientos, pernoctas. La pregunta clave: <strong>¿el margen de la operación justifica el costo?</strong> Hoy se decide por intuición. Overwork lo decide con matemáticas — en segundos.',
+    insight: { label: 'El reto', text: 'Decisiones bajo presión, sin tiempo para calcular bien. Overwork da la respuesta inmediata.' },
+    visual: `
+      <div style="text-align:center; max-width:540px;">
+        <div style="font-family:var(--mono); font-size:10px; color:var(--purple); letter-spacing:0.3em; margin-bottom:18px;">▸ DECISIÓN BAJO PRESIÓN</div>
+        <div style="font-family:var(--serif); font-style:italic; font-size:24px; line-height:1.4; color:var(--text-1); margin-bottom:30px;">
+          "Tengo un vuelo a Monterrey mañana 7 AM. El mecánico necesita overtime nocturno. ¿Es negocio?"
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div style="padding:18px; background:rgba(255,71,87,0.08); border:1px solid var(--red); border-radius:4px;">
+            <div style="font-family:var(--mono); font-size:9px; color:var(--red); letter-spacing:0.2em; margin-bottom:8px;">HOY</div>
+            <div style="font-family:var(--display); font-size:14px; color:#fff;">Decides por intuición o tras 30 min de calculadora.</div>
+          </div>
+          <div style="padding:18px; background:rgba(139,92,246,0.08); border:1px solid var(--purple); border-radius:4px;">
+            <div style="font-family:var(--mono); font-size:9px; color:var(--purple); letter-spacing:0.2em; margin-bottom:8px;">CON OVERWORK</div>
+            <div style="font-family:var(--display); font-size:14px; color:#fff;">Decides en 5 segundos con justificación financiera.</div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===== STEP 13: M3 INPUT NATURAL =====
+  {
+    module: 'm3',
+    accent: 'var(--purple)',
+    badge: 'MÓDULO 03 · OVERWORK',
+    eyebrow: 'PASO 1 DE 3',
+    title: 'Describe la misión <em>como un mensaje</em>',
+    explanation: 'Sin formularios, sin campos. El operador escribe en lenguaje natural, igual que le mandaría un mensaje a un compañero. La IA <strong>extrae los datos clave</strong>: tarifa, costos operativos, overtime, urgencia.',
+    insight: { label: 'Lo importante', text: 'El sistema entiende contexto. "Madrugada" significa overtime nocturno. "Urgencia" sube la prioridad.' },
+    visual: `
+      <div class="overwork-stage">
+        <div class="scenario">
+          <div class="lbl">▸ ESCENARIO EN LENGUAJE NATURAL</div>
+          <div class="text">Vuelo a Monterrey mañana domingo 7:00 AM. Tarifa cliente $35,000 USD. Avión AOG por neumáticos. Mecánico necesita 3 hrs en madrugada (overtime). Costo normal $3,000, urgencia nocturna $9,000. Operativos $15,000.</div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:14px;">
+          <div style="padding:10px; background:rgba(139,92,246,0.08); border:1px solid var(--purple); border-radius:3px; text-align:center;">
+            <div style="font-family:var(--mono); font-size:8px; color:var(--text-3); letter-spacing:0.15em;">TARIFA</div>
+            <div style="font-family:var(--display); font-size:12px; color:#fff; margin-top:4px;">$35,000</div>
+          </div>
+          <div style="padding:10px; background:rgba(139,92,246,0.08); border:1px solid var(--purple); border-radius:3px; text-align:center;">
+            <div style="font-family:var(--mono); font-size:8px; color:var(--text-3); letter-spacing:0.15em;">OPERATIVOS</div>
+            <div style="font-family:var(--display); font-size:12px; color:#fff; margin-top:4px;">$15,000</div>
+          </div>
+          <div style="padding:10px; background:rgba(139,92,246,0.08); border:1px solid var(--purple); border-radius:3px; text-align:center;">
+            <div style="font-family:var(--mono); font-size:8px; color:var(--text-3); letter-spacing:0.15em;">OVERTIME</div>
+            <div style="font-family:var(--display); font-size:12px; color:#fff; margin-top:4px;">$9,000</div>
+          </div>
+          <div style="padding:10px; background:rgba(139,92,246,0.08); border:1px solid var(--purple); border-radius:3px; text-align:center;">
+            <div style="font-family:var(--mono); font-size:8px; color:var(--text-3); letter-spacing:0.15em;">URGENCIA</div>
+            <div style="font-family:var(--display); font-size:12px; color:#fff; margin-top:4px;">ALTA</div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===== STEP 14: M3 DECISIÓN INTERACTIVA =====
+  {
+    module: 'm3',
+    accent: 'var(--purple)',
+    badge: 'MÓDULO 03 · OVERWORK',
+    eyebrow: 'PASO 2 DE 3',
+    title: 'La IA <em>decide</em> con justificación',
+    explanation: 'Overwork cruza tarifas, costos operativos y márgenes. Entrega una decisión clara — <strong>aceptar, ajustar o rechazar</strong> — y muestra el desglose financiero. Y siempre propone <strong>alternativas</strong> que la propuesta humana no consideró.',
+    insight: { label: 'Pruébalo', text: 'Haz clic en "Analizar" para ver cómo la IA toma la decisión y propone alternativas.' },
+    interaction: { type: 'click-decide', prompt: 'Haz clic en ANALIZAR para ver la decisión' },
+    visual: `
+      <div class="overwork-stage">
+        <div class="scenario">
+          <div class="lbl">▸ ESCENARIO ACTIVO</div>
+          <div class="text">MTY domingo 7AM · Tarifa $35K · Overtime nocturno $9K · Operativos $15K</div>
+        </div>
+        <div class="verdict-area" id="verdictArea">
+          <div class="placeholder">▸ ESPERANDO ANÁLISIS DE IA...</div>
+        </div>
+        <button class="mockup-button" id="decideBtn" style="margin-top:14px;">▸ ANALIZAR CON IA</button>
+      </div>
+    `,
+    onMount: () => {
+      const btn = document.getElementById('decideBtn');
+      const area = document.getElementById('verdictArea');
+      if (btn) btn.addEventListener('click', () => {
+        btn.disabled = true;
+        btn.textContent = '⏳ ANALIZANDO...';
+        area.innerHTML = '<div class="placeholder">⏳ Cruzando KAM + OPS + tarifas en tiempo real...</div>';
+        setTimeout(() => {
+          area.innerHTML = `
+            <div class="verdict-card accept">
+              <div class="verdict">✓ ACEPTAR LA MISIÓN</div>
+              <div class="stats">
+                <span>Margen:<strong>$8,400</strong></span>
+                <span>Overtime:<strong>$2,100</strong></span>
+                <span>Ratio:<strong>4:1</strong></span>
+              </div>
+            </div>
+            <div style="font-family:var(--mono); font-size:9px; color:var(--text-3); letter-spacing:0.2em; margin-bottom:8px; text-align:center;">▸ ALTERNATIVAS QUE LA IA SUGIERE</div>
+            <div class="alts">
+              <div class="alt"><div class="name">LUNES DIURNO</div><div class="margin">$17,000</div></div>
+              <div class="alt"><div class="name">REPOSICIONAR</div><div class="margin">$9,400</div></div>
+              <div class="alt"><div class="name">ORIGINAL</div><div class="margin">$8,400</div></div>
+            </div>
+          `;
+          btn.textContent = '✓ ANÁLISIS COMPLETO';
+        }, 1500);
+      });
+    }
+  },
+
+  // ===== STEP 15: M3 ESCENARIO NO =====
+  {
+    module: 'm3',
+    accent: 'var(--purple)',
+    badge: 'MÓDULO 03 · OVERWORK',
+    eyebrow: 'PASO 3 DE 3',
+    title: 'Cuando la IA <em>dice que no</em>',
+    explanation: 'No todas las misiones son negocio. Cuando los números no cierran, la IA dice <strong>"NO PROCEDER"</strong> — pero no te deja sin salidas. Propone alternativas: reprogramar, rotar carga, cancelar. Cada una con su justificación.',
+    insight: { label: 'La diferencia', text: 'No es un dashboard que solo informa. Es un asesor que toma postura — y propone caminos.' },
+    visual: `
+      <div class="overwork-stage">
+        <div class="scenario" style="border-color:var(--red); background:rgba(255,71,87,0.06);">
+          <div class="lbl" style="color:var(--red);">▸ ESCENARIO SIN MARGEN</div>
+          <div class="text">Vuelo MEX–CUN urgente · Tarifa $18K · Operativos $14K · Overtime $5K · Reposicionamiento $3K</div>
+        </div>
+        <div class="verdict-area">
+          <div class="verdict-card deny">
+            <div class="verdict">✗ NO PROCEDER</div>
+            <div class="stats">
+              <span>Margen:<strong style="color:var(--red);">-$4,000</strong></span>
+              <span>Costos:<strong>$22,000</strong></span>
+              <span>Ratio:<strong>0.8:1</strong></span>
+            </div>
+          </div>
+          <div style="font-family:var(--mono); font-size:9px; color:var(--text-3); letter-spacing:0.2em; margin-bottom:8px; text-align:center;">▸ ALTERNATIVAS PROPUESTAS</div>
+          <div class="alts">
+            <div class="alt"><div class="name">REPROGRAMAR 48H</div><div class="margin" style="color:var(--green);">+$6,200</div></div>
+            <div class="alt"><div class="name">ROTAR CARGA</div><div class="margin" style="color:var(--green);">+$2,800</div></div>
+            <div class="alt"><div class="name">CANCELAR</div><div class="margin" style="color:var(--text-2);">$0</div></div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===== STEP 16: M3 RECAP =====
+  {
+    module: 'm3',
+    accent: 'var(--purple)',
+    badge: 'MÓDULO 03 · RECAP',
+    eyebrow: '✓ COMPLETASTE EL MÓDULO 03',
+    title: 'Lo que aprendiste de <em>Overwork</em>',
+    explanation: 'Overwork transforma cada decisión operativa en una <strong>decisión financiera consciente</strong>. El operador describe en lenguaje natural, la IA cruza datos, decide y propone alternativas. <strong>El margen deja de ser una sorpresa al final del mes.</strong>',
+    insight: { label: 'Próximo módulo', text: 'Tripulación: el módulo más complejo. Lo que hoy toma horas en Excel, ahora 3 segundos.' },
+    visual: `
+      <div class="recap-stage">
+        <div class="head">
+          <div class="label">▸ Resumen del módulo 03</div>
+          <h2>3 capacidades clave de <em>Overwork</em></h2>
+        </div>
+        <div class="takeaways">
+          <div class="takeaway"><div class="check">✓</div><div class="title">Lenguaje natural</div><div class="text">Sin formularios. Describe la misión como un mensaje y la IA extrae los datos.</div></div>
+          <div class="takeaway"><div class="check">✓</div><div class="title">Decisión justificada</div><div class="text">Aceptar, ajustar o rechazar — con margen, ratio y desglose financiero.</div></div>
+          <div class="takeaway"><div class="check">✓</div><div class="title">Alternativas inteligentes</div><div class="text">Siempre propone caminos: reprogramar, rotar, reposicionar. No solo informa.</div></div>
+          <div class="takeaway"><div class="check">✓</div><div class="title">Postura financiera</div><div class="text">No es un dashboard pasivo. Toma posición y la sostiene con números.</div></div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===================================================
+  // ============ MÓDULO 04: TRIPULACIÓN ===============
+  // ===================================================
+
+  // ===== STEP 17: M4 PROBLEMA =====
+  {
+    module: 'm4',
+    accent: 'var(--orange)',
+    badge: 'MÓDULO 04 · TRIPULACIÓN',
+    eyebrow: 'EL RETO ACTUAL',
+    title: 'De <em>40 minutos en Excel</em> a 3 segundos',
+    explanation: 'Asignar tripulación es complejo: hay que validar disponibilidad, ubicación, horas de descanso, costo de posicionamiento, y la <strong>Ley Mexicana de Aviación</strong>. Un despachador hoy tarda <strong>40 a 60 minutos</strong> por misión. La IA lo hace en 3 segundos.',
+    insight: { label: 'El reto', text: '120 pilotos, múltiples bases, ventanas legales móviles. Imposible de optimizar a mano.' },
+    visual: `
+      <div style="display:flex; align-items:center; justify-content:center; gap:30px; max-width:600px;">
+        <div style="text-align:center;">
+          <div style="font-family:var(--mono); font-size:10px; color:var(--red); letter-spacing:0.3em; margin-bottom:14px;">HOY</div>
+          <div style="font-family:var(--display); font-size:60px; font-weight:200; color:var(--red); line-height:1;">40<span style="font-size:24px;">min</span></div>
+          <div style="font-family:var(--mono); font-size:10px; color:var(--text-3); letter-spacing:0.1em; margin-top:8px;">EN EXCEL</div>
+        </div>
+        <div style="font-family:var(--display); font-size:32px; color:var(--text-3); font-weight:200;">→</div>
+        <div style="text-align:center;">
+          <div style="font-family:var(--mono); font-size:10px; color:var(--green); letter-spacing:0.3em; margin-bottom:14px;">CON IA</div>
+          <div style="font-family:var(--display); font-size:60px; font-weight:200; color:var(--green); line-height:1;">3<span style="font-size:24px;">seg</span></div>
+          <div style="font-family:var(--mono); font-size:10px; color:var(--text-3); letter-spacing:0.1em; margin-top:8px;">AUTOMÁTICO</div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===== STEP 18: M4 DASHBOARD ROLES =====
+  {
+    module: 'm4',
+    accent: 'var(--orange)',
+    badge: 'MÓDULO 04 · TRIPULACIÓN',
+    eyebrow: 'PASO 1 DE 6',
+    title: 'Dashboard con <em>2 roles</em>',
+    explanation: 'El sistema tiene dos perfiles: <strong>Administrador</strong> (puede dar directivas humanas) y <strong>Despachador</strong> (opera el día a día). Cada uno ve lo que necesita ver. Cuatro secciones: Vuelos, Tripulaciones, Tabla de Costos y Despacho.',
+    insight: { label: 'Por qué importa', text: 'Separación de funciones. El operador no improvisa. El admin tiene control de excepciones.' },
+    visual: `
+      <div class="mockup" style="--accent-current: var(--orange);">
+        <div class="mockup-header">
+          <div class="mockup-title" style="color:var(--orange);">👨‍✈️ GESTOR DE TRIPULACIÓN</div>
+          <div class="mockup-meta">ADMIN + DESPACHADOR</div>
+        </div>
+        <div class="mockup-body">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+            <div style="padding:14px; background:rgba(255,138,43,0.08); border:1px solid var(--orange); border-radius:4px;">
+              <div style="font-family:var(--mono); font-size:9px; color:var(--orange); letter-spacing:0.2em;">VUELOS</div>
+              <div style="font-family:var(--display); font-size:22px; color:#fff; margin-top:6px; font-weight:500;">12</div>
+              <div style="font-family:var(--mono); font-size:9px; color:var(--text-3); margin-top:2px;">activos hoy</div>
+            </div>
+            <div style="padding:14px; background:rgba(255,138,43,0.08); border:1px solid var(--orange); border-radius:4px;">
+              <div style="font-family:var(--mono); font-size:9px; color:var(--orange); letter-spacing:0.2em;">TRIPULACIONES</div>
+              <div style="font-family:var(--display); font-size:22px; color:#fff; margin-top:6px; font-weight:500;">120</div>
+              <div style="font-family:var(--mono); font-size:9px; color:var(--text-3); margin-top:2px;">disponibles</div>
+            </div>
+            <div style="padding:14px; background:rgba(255,138,43,0.08); border:1px solid var(--orange); border-radius:4px;">
+              <div style="font-family:var(--mono); font-size:9px; color:var(--orange); letter-spacing:0.2em;">TABLA DE COSTOS</div>
+              <div style="font-family:var(--display); font-size:11px; color:#fff; margin-top:6px;">FALLBACK ACTIVO</div>
+              <div style="font-family:var(--mono); font-size:9px; color:var(--text-3); margin-top:2px;">si Booking falla</div>
+            </div>
+            <div style="padding:14px; background:rgba(255,138,43,0.08); border:1px solid var(--orange); border-radius:4px;">
+              <div style="font-family:var(--mono); font-size:9px; color:var(--orange); letter-spacing:0.2em;">DESPACHO</div>
+              <div style="font-family:var(--display); font-size:11px; color:#fff; margin-top:6px;">CONECTADO A SAP</div>
+              <div style="font-family:var(--mono); font-size:9px; color:var(--text-3); margin-top:2px;">en tiempo real</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===== STEP 19: M4 LENGUAJE NATURAL =====
+  {
+    module: 'm4',
+    accent: 'var(--orange)',
+    badge: 'MÓDULO 04 · TRIPULACIÓN',
+    eyebrow: 'PASO 2 DE 6',
+    title: 'El despachador <em>escribe</em>. La IA rellena.',
+    explanation: 'No hay formularios. El despachador escribe la solicitud como un mensaje. La IA <strong>extrae automáticamente</strong> origen, destino, fecha, aeronave, pasajeros y tiempo de bloque — y los inserta en los campos correctos.',
+    insight: { label: 'Cómo se siente', text: 'Como pedirle una asignación a un colega humano experto. Pero responde en 3 segundos.' },
+    visual: `
+      <div class="mockup" style="--accent-current: var(--orange);">
+        <div class="mockup-header">
+          <div class="mockup-title" style="color:var(--orange);">▸ NUEVA SOLICITUD</div>
+          <div class="mockup-meta">LENGUAJE NATURAL</div>
+        </div>
+        <div class="mockup-body">
+          <div class="mockup-input active">
+            <div class="label">SOLICITUD DEL DESPACHADOR</div>
+            <div class="typed">De Monterrey a México mañana 8:00 AM, Lear 45, 4 pasajeros, tiempo de bloque 1:30 hrs</div>
+          </div>
+          <div style="text-align:center; color:var(--text-3); font-family:var(--mono); font-size:9px; letter-spacing:0.2em; margin:10px 0;">▼ AUTO-FILL ▼</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div style="padding:8px 12px; background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:3px; font-family:var(--mono); font-size:10px;">
+              <span style="color:var(--text-3);">ORIGEN:</span> <span style="color:var(--orange);">MTY</span>
+            </div>
+            <div style="padding:8px 12px; background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:3px; font-family:var(--mono); font-size:10px;">
+              <span style="color:var(--text-3);">DESTINO:</span> <span style="color:var(--orange);">MEX</span>
+            </div>
+            <div style="padding:8px 12px; background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:3px; font-family:var(--mono); font-size:10px;">
+              <span style="color:var(--text-3);">AERONAVE:</span> <span style="color:var(--orange);">LEAR 45</span>
+            </div>
+            <div style="padding:8px 12px; background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:3px; font-family:var(--mono); font-size:10px;">
+              <span style="color:var(--text-3);">PAX:</span> <span style="color:var(--orange);">4</span>
+            </div>
+            <div style="padding:8px 12px; background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:3px; font-family:var(--mono); font-size:10px;">
+              <span style="color:var(--text-3);">SALIDA:</span> <span style="color:var(--orange);">08:00 AM</span>
+            </div>
+            <div style="padding:8px 12px; background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:3px; font-family:var(--mono); font-size:10px;">
+              <span style="color:var(--text-3);">TIEMPO:</span> <span style="color:var(--orange);">1:30 HRS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===== STEP 20: M4 ASIGNACIÓN INTERACTIVA =====
+  {
+    module: 'm4',
+    accent: 'var(--orange)',
+    badge: 'MÓDULO 04 · TRIPULACIÓN',
+    eyebrow: 'PASO 3 DE 6',
+    title: 'La IA <em>elige al ganador</em>',
+    explanation: 'La IA evalúa a los 120 pilotos contra 3 criterios: <strong>quién cuesta menos, quién está más cerca, quién tiene horas disponibles bajo NOM-117</strong>. Sincroniza SAP, lee bitácoras electrónicas, y selecciona en segundos.',
+    insight: { label: 'Pruébalo', text: 'Haz clic en "Asignar" para ver cómo la IA evalúa y selecciona al piloto óptimo.' },
+    interaction: { type: 'click-assign', prompt: 'Haz clic en ASIGNAR para ver al ganador' },
+    visual: `
+      <div class="crew-stage">
+        <div style="text-align:center; margin-bottom:14px; font-family:var(--mono); font-size:10px; color:var(--text-3); letter-spacing:0.2em;">▸ EVALUACIÓN DE PILOTOS PARA MTY → MEX</div>
+        <div class="pilot-grid" id="pilotGrid">
+          <div class="pilot-card" data-pilot="1">
+            <div class="avatar">RG</div>
+            <div class="info"><div class="name">Cap. Roberto García</div><div class="meta">CDMX · 9,200 hrs · ATPL</div></div>
+            <div class="status warn">2,500 KM</div>
+          </div>
+          <div class="pilot-card" data-pilot="2">
+            <div class="avatar">LM</div>
+            <div class="info"><div class="name">Cap. Luis Mendoza</div><div class="meta">MTY · 8,420 hrs · ATPL · 11h disponibles</div></div>
+            <div class="status ok">EN BASE</div>
+          </div>
+          <div class="pilot-card" data-pilot="3">
+            <div class="avatar">DH</div>
+            <div class="info"><div class="name">Cap. Diego Herrera</div><div class="meta">CUN · 7,800 hrs · NOM-117 incompleto</div></div>
+            <div class="status bad">⚠ FATIGA</div>
+          </div>
+        </div>
+        <button class="mockup-button" id="assignBtn" style="margin-top:6px;">▸ ASIGNAR CON IA</button>
+      </div>
+    `,
+    onMount: () => {
+      const btn = document.getElementById('assignBtn');
+      const cards = document.querySelectorAll('.pilot-card');
+      if (btn) btn.addEventListener('click', () => {
+        btn.disabled = true;
+        btn.textContent = '⏳ EVALUANDO 120 PILOTOS...';
+        setTimeout(() => {
+          cards.forEach(c => {
+            if (c.dataset.pilot === '2') c.classList.add('winner');
+          });
+          btn.textContent = '✓ Cap. Mendoza · Total tripulación: $570 USD';
+        }, 1800);
+      });
+    }
+  },
+
+  // ===== STEP 21: M4 REOPTIMIZAR =====
+  {
+    module: 'm4',
+    accent: 'var(--orange)',
+    badge: 'MÓDULO 04 · TRIPULACIÓN',
+    eyebrow: 'PASO 4 DE 6',
+    title: 'Reoptimizar con <em>directiva humana</em>',
+    explanation: 'A veces el cliente pide a alguien específico. El admin escribe la directiva en lenguaje natural — <strong>la IA prioriza esa orden por encima del costo</strong>, pero <strong>sigue calculando viáticos y emitiendo alertas de riesgo</strong> si las hay.',
+    insight: { label: 'Lo importante', text: 'La IA obedece — pero nunca calla. Si la directiva trae riesgo, lo dice.' },
+    visual: `
+      <div class="overwork-stage" style="border-color:var(--orange);">
+        <div class="scenario" style="border-color:rgba(255,138,43,0.3); background:rgba(255,138,43,0.06);">
+          <div class="lbl" style="color:var(--orange);">▸ DIRECTIVA HUMANA DEL ADMIN</div>
+          <div class="text">"No quiero a Iván Torres como sobrecargo. El cliente pidió específicamente a Sofía Vargas para este vuelo."</div>
+        </div>
+        <div style="text-align:center; color:var(--text-3); font-family:var(--mono); font-size:10px; letter-spacing:0.2em; margin:12px 0;">▼ LA IA OBEDECE Y RECALCULA ▼</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div style="padding:14px; background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:4px;">
+            <div style="font-family:var(--mono); font-size:9px; color:var(--text-3); letter-spacing:0.15em; margin-bottom:6px;">ANTES</div>
+            <div style="font-family:var(--display); font-size:13px; color:#fff;">Iván Torres</div>
+            <div style="font-family:var(--mono); font-size:10px; color:var(--text-3); margin-top:4px;">MTY · costo $40</div>
+          </div>
+          <div style="padding:14px; background:rgba(255,138,43,0.1); border:1px solid var(--orange); border-radius:4px;">
+            <div style="font-family:var(--mono); font-size:9px; color:var(--orange); letter-spacing:0.15em; margin-bottom:6px;">REASIGNADO</div>
+            <div style="font-family:var(--display); font-size:13px; color:#fff;">Sofía Vargas</div>
+            <div style="font-family:var(--mono); font-size:10px; color:var(--text-3); margin-top:4px;">CDMX · costo $480 (+ vuelo)</div>
+          </div>
+        </div>
+        <div style="margin-top:12px; padding:12px 14px; background:rgba(255,215,0,0.08); border:1px solid var(--gold); border-radius:4px; display:flex; gap:10px; align-items:center;">
+          <div style="color:var(--gold); font-size:18px;">⚠</div>
+          <div style="font-family:var(--mono); font-size:10px; color:var(--text-1); letter-spacing:0.05em;">ALERTA: directiva agrega $440 USD al costo. Cliente confirmado · OK proceder.</div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===== STEP 22: M4 HOTELES INTERACTIVO =====
+  {
+    module: 'm4',
+    accent: 'var(--orange)',
+    badge: 'MÓDULO 04 · TRIPULACIÓN',
+    eyebrow: 'PASO 5 DE 6',
+    title: 'Hoteles corporativos · <em>nada de Casa Pepe</em>',
+    explanation: 'Los costos de hospedaje vienen de <strong>Booking.com en tiempo real</strong> — no de una tabla fija. Pero Booking devuelve de todo: moteles, Airbnbs, hostales. <strong>3 filtros aseguran que el piloto siempre llegue a un hotel digno</strong>.',
+    insight: { label: 'Pruébalo', text: 'Haz clic para activar los filtros uno por uno y ver cómo se depura la búsqueda.' },
+    interaction: { type: 'click-filter', prompt: 'Activa los filtros para limpiar resultados' },
+    visual: `
+      <div class="hotel-stage">
+        <div style="text-align:center; margin-bottom:14px; font-family:var(--mono); font-size:10px; color:var(--text-3); letter-spacing:0.2em;">▸ BÚSQUEDA EN BOOKING.COM · MTY 02 NOV</div>
+        <div class="hotel-filters" id="hotelFilters">
+          <div class="hotel-filter" data-filter="1">
+            <div class="num">01</div>
+            <div class="desc">Excluir <strong>moteles, casas, Airbnb, hostales</strong></div>
+            <div class="icon">✓</div>
+          </div>
+          <div class="hotel-filter" data-filter="2">
+            <div class="num">02</div>
+            <div class="desc">Mínimo <strong>3.5 estrellas</strong></div>
+            <div class="icon">⭐</div>
+          </div>
+          <div class="hotel-filter" data-filter="3">
+            <div class="num">03</div>
+            <div class="desc">Solo <strong>cadenas corporativas</strong> (Hilton, Marriott, IHG, etc.)</div>
+            <div class="icon">🏢</div>
+          </div>
+        </div>
+        <div class="hotel-results" id="hotelResults">▸ 247 RESULTADOS SIN FILTRAR · INCLUYE BASURA</div>
+        <button class="mockup-button" id="filterBtn" style="margin-top:14px;">▸ APLICAR FILTROS</button>
+      </div>
+    `,
+    onMount: () => {
+      const btn = document.getElementById('filterBtn');
+      const filters = document.querySelectorAll('.hotel-filter');
+      const results = document.getElementById('hotelResults');
+      if (btn) btn.addEventListener('click', () => {
+        btn.disabled = true;
+        btn.textContent = '⏳ APLICANDO FILTROS...';
+        const stages = ['▸ FILTRO 1: 89 resultados (sin moteles/Airbnb)', '▸ FILTRO 2: 34 resultados (≥ 3.5 estrellas)', '<span class="ok">✓ FILTRO 3: 8 hoteles corporativos válidos</span>'];
+        filters.forEach((f, i) => {
+          setTimeout(() => {
+            f.classList.add('active');
+            results.innerHTML = stages[i];
+            if (i === filters.length - 1) {
+              btn.textContent = '✓ HOTELES CORPORATIVOS LISTOS';
+            }
+          }, (i + 1) * 800);
+        });
+      });
+    }
+  },
+
+  // ===== STEP 23: M4 POSICIONAMIENTO =====
+  {
+    module: 'm4',
+    accent: 'var(--orange)',
+    badge: 'MÓDULO 04 · TRIPULACIÓN',
+    eyebrow: 'PASO 6 DE 6 · EL GIRO DEL NEGOCIO',
+    title: 'La <em>ley pesa más que el costo</em>',
+    explanation: 'Los pilotos están en distintas ciudades. La IA cotiza el posicionamiento de cada uno — pero <strong>la NOM-117 es ley</strong>. Si Oaxaca es más barato pero el piloto no cumple las 10 horas de descanso, gana <strong>Guerrero</strong> aunque cueste más.',
+    insight: { label: 'El principio rector', text: 'Sin cumplimiento legal, no hay decisión. La ley va primero. Siempre.' },
+    visual: `
+      <div class="map-base-stage">
+        <div style="text-align:center; margin-bottom:10px; font-family:var(--mono); font-size:10px; color:var(--orange); letter-spacing:0.2em;">▸ DESTINO: CANCÚN · 3 PILOTOS DISPONIBLES</div>
+        <div class="map-area">
+          <div class="map-routes">
+            <svg viewBox="0 0 100 60" preserveAspectRatio="none">
+              <path d="M 25 30 Q 55 20 80 22" stroke="rgba(255,138,43,0.3)" stroke-width="0.4" fill="none" stroke-dasharray="1 1"/>
+              <path d="M 38 50 Q 60 30 80 25" stroke="rgba(255,71,87,0.4)" stroke-width="0.4" fill="none" stroke-dasharray="1 1"/>
+              <path d="M 22 55 Q 50 35 80 25" stroke="var(--green)" stroke-width="0.6" fill="none"/>
+            </svg>
+          </div>
+          <div class="map-pilot" style="top:35%; left:18%;">
+            <div class="dot"></div>
+            <div class="city">CDMX</div>
+            <div class="meta">$840 vuelo</div>
+          </div>
+          <div class="map-pilot warn" style="top:65%; left:32%;">
+            <div class="dot"></div>
+            <div class="city">OAXACA</div>
+            <div class="meta">⚠ NO descanso</div>
+          </div>
+          <div class="map-pilot winner" style="top:75%; left:15%;">
+            <div class="dot"></div>
+            <div class="city">GUERRERO</div>
+            <div class="meta">✓ NOM-117</div>
+          </div>
+          <div class="map-pilot dest" style="top:25%; right:15%;">
+            <div class="dot"></div>
+            <div class="city">CANCÚN</div>
+          </div>
+        </div>
+        <div class="law-banner">"La ley pesa más que el costo"</div>
+      </div>
+    `
+  },
+
+  // ===== STEP 24: M4 RECAP =====
+  {
+    module: 'm4',
+    accent: 'var(--orange)',
+    badge: 'MÓDULO 04 · RECAP',
+    eyebrow: '✓ COMPLETASTE EL MÓDULO 04',
+    title: 'Lo que aprendiste de <em>Tripulación</em>',
+    explanation: 'El Gestor de Tripulación es el módulo más sofisticado del ecosistema. Une <strong>lenguaje natural, optimización de IA, integración con Booking.com, y cumplimiento legal automático</strong>. Y todo en un flujo que el despachador maneja con un mensaje.',
+    insight: { label: 'Falta poco', text: 'Te queda el cierre — donde verás el ecosistema completo trabajando junto.' },
+    visual: `
+      <div class="recap-stage">
+        <div class="head">
+          <div class="label">▸ Resumen del módulo 04</div>
+          <h2>5 capacidades clave del <em>Crew Manager</em></h2>
+        </div>
+        <div class="takeaways">
+          <div class="takeaway"><div class="check">✓</div><div class="title">Lenguaje natural + auto-fill</div><div class="text">Describes la misión como mensaje. La IA rellena los campos.</div></div>
+          <div class="takeaway"><div class="check">✓</div><div class="title">Asignación por 3 criterios</div><div class="text">Costo + ubicación + horas disponibles bajo NOM-117.</div></div>
+          <div class="takeaway"><div class="check">✓</div><div class="title">Directiva humana</div><div class="text">El admin puede sobrescribir, pero la IA mantiene alertas.</div></div>
+          <div class="takeaway"><div class="check">✓</div><div class="title">Hoteles corporativos</div><div class="text">Booking.com en vivo + 3 filtros. Cero hostales.</div></div>
+          <div class="takeaway"><div class="check">✓</div><div class="title">Ley sobre costo</div><div class="text">El más barato gana — solo si cumple la Ley Mexicana de Aviación.</div></div>
+          <div class="takeaway"><div class="check">✓</div><div class="title">Fallback inteligente</div><div class="text">Si Booking se cae, la tabla interna mantiene la operación.</div></div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===================================================
+  // ============ FINAL: ECOSISTEMA ====================
+  // ===================================================
+
+  // ===== STEP 25: ECOSISTEMA =====
+  {
+    module: 'final',
+    accent: 'var(--gold)',
+    badge: 'CIERRE · ECOSISTEMA COMPLETO',
+    eyebrow: '✓ COMPLETASTE LOS 4 MÓDULOS',
+    title: 'Los 4 módulos <em>trabajando juntos</em>',
+    explanation: 'Asset Shield localiza la pieza. AOG Shield predice la falla y la pide. Overwork decide si el vuelo es negocio. Tripulación asigna al piloto óptimo y reserva el hotel. <strong>Un solo ecosistema. Un solo lenguaje. Un solo destino: proteger el margen de ALE.</strong>',
+    insight: { label: 'El núcleo', text: 'Forward AI Core es el cerebro que conecta todo. Cada módulo lo enriquece y lo consulta.' },
+    visual: `
+      <div class="eco-stage">
+        <div class="eco-mod m1"><div class="num">MÓDULO 01</div><div class="name">ASSET SHIELD</div></div>
+        <div class="eco-mod m2"><div class="num">MÓDULO 02</div><div class="name">AOG SHIELD</div></div>
+        <div class="eco-mod m3"><div class="num">MÓDULO 03</div><div class="name">OVERWORK</div></div>
+        <div class="eco-mod m4"><div class="num">MÓDULO 04</div><div class="name">TRIPULACIÓN</div></div>
+        <div class="eco-core">FORWARD<br>AI CORE</div>
+        <div class="eco-lines">
+          <svg viewBox="0 0 100 60" preserveAspectRatio="none" style="width:100%; height:100%;">
+            <path d="M 25 18 Q 40 30 50 30" stroke="var(--cyan)" />
+            <path d="M 25 42 Q 40 35 50 30" stroke="var(--azul)" />
+            <path d="M 75 18 Q 60 30 50 30" stroke="var(--purple)" />
+            <path d="M 75 42 Q 60 35 50 30" stroke="var(--orange)" />
+          </svg>
+        </div>
+      </div>
+    `
+  },
+
+  // ===== STEP 26: NÚMEROS DE IMPACTO =====
+  {
+    module: 'final',
+    accent: 'var(--gold)',
+    badge: 'IMPACTO ESTIMADO',
+    eyebrow: 'EL VALOR PARA ALE',
+    title: 'Lo que <em>significa en números</em>',
+    explanation: 'Estas cifras son <strong>proyecciones basadas en supuestos de flota estimada</strong>, sujetas a validación con datos reales de ALE. Pero ilustran el orden de magnitud del impacto: <strong>millones de dólares en ahorro anual</strong>, payback en menos de un año.',
+    insight: { label: 'Próximo paso', text: 'Validar estos números con datos reales de ALE en una fase de descubrimiento.' },
+    visual: `
+      <div class="final-stage">
+        <div class="label">▸ IMPACTO PROYECTADO ANUAL</div>
+        <h2>Ahorro estimado para <em>ALE</em></h2>
+        <div class="subtitle">Proyecciones sujetas a validación con datos reales</div>
+        <div class="numbers-grid">
+          <div class="number-tile"><div class="v">$5.4M USD</div><div class="lbl">Ahorro AOG anual</div></div>
+          <div class="number-tile"><div class="v">$450K USD</div><div class="lbl">Ahorro tripulación</div></div>
+          <div class="number-tile"><div class="v">~7 meses</div><div class="lbl">Payback estimado</div></div>
+          <div class="number-tile"><div class="v">10×</div><div class="lbl">$5K vs $50K AOG</div></div>
+          <div class="number-tile"><div class="v">3 seg</div><div class="lbl">vs 40 min Excel</div></div>
+          <div class="number-tile"><div class="v">100%</div><div class="lbl">Trazabilidad</div></div>
+        </div>
+      </div>
+    `
+  },
+
+  // ===== STEP 27: FIN =====
+  {
+    module: 'final',
+    accent: 'var(--gold)',
+    badge: 'GRACIAS',
+    eyebrow: '✓ WALKTHROUGH COMPLETADO',
+    title: 'Forward AI · <em>tecnología inteligente para operaciones críticas</em>',
+    explanation: 'Recorriste los 4 módulos. Viste cómo cada paso resuelve un problema real de la operación. <strong>Si tienes preguntas, prueba los prototipos en vivo</strong>: ale-assetshield.vercel.app · ale-aogshield.vercel.app · ale-overwork.vercel.app · ale-gestortripulacion.vercel.app',
+    insight: { label: 'Y ahora qué', text: 'Vuelve atrás cuando quieras para repasar cualquier paso. O comparte este walkthrough con tu equipo.' },
+    visual: `
+      <div style="text-align:center;">
+        <div style="font-family:var(--display); font-size:clamp(48px, 8vw, 84px); font-weight:200; letter-spacing:-0.04em; background:linear-gradient(135deg, #fff, var(--cyan), var(--purple)); -webkit-background-clip:text; background-clip:text; color:transparent; margin-bottom:18px;">FORWARD AI</div>
+        <div style="font-family:var(--serif); font-style:italic; font-size:22px; color:var(--text-2); margin-bottom:32px;">Una plataforma. Cuatro módulos. Un solo ecosistema.</div>
+        <div style="display:flex; justify-content:center; gap:18px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:10px; color:var(--cyan); letter-spacing:0.15em;"><span style="width:8px; height:8px; background:var(--cyan); border-radius:50%;"></span>ASSET SHIELD</div>
+          <div style="display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:10px; color:#4d7eff; letter-spacing:0.15em;"><span style="width:8px; height:8px; background:var(--azul); border-radius:50%;"></span>AOG SHIELD</div>
+          <div style="display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:10px; color:var(--purple); letter-spacing:0.15em;"><span style="width:8px; height:8px; background:var(--purple); border-radius:50%;"></span>OVERWORK</div>
+          <div style="display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:10px; color:var(--orange); letter-spacing:0.15em;"><span style="width:8px; height:8px; background:var(--orange); border-radius:50%;"></span>TRIPULACIÓN</div>
+        </div>
+      </div>
+    `
+  }
+];
+
+// ========================================
+// STATE & RENDERING
+// ========================================
+let currentStep = 0;
+const totalSteps = steps.length;
+
+const stepContent = document.getElementById('stepContent');
+const stage = document.getElementById('stage');
+const moduleBadge = document.getElementById('moduleBadge');
+const stepCounter = document.getElementById('stepCounter');
+const progressFill = document.getElementById('progressFill');
+const progressLabel = document.getElementById('progressLabel');
+const progressPercent = document.getElementById('progressPercent');
+const topRight = document.getElementById('topRight');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const moduleProgress = document.getElementById('moduleProgress');
+
+function updateModulePills(currentMod) {
+  const order = ['intro', 'm1', 'm2', 'm3', 'm4'];
+  const currentIdx = order.indexOf(currentMod === 'final' ? 'm4' : currentMod);
+  document.querySelectorAll('.module-pill').forEach(pill => {
+    const m = pill.dataset.mod;
+    const idx = order.indexOf(m);
+    pill.classList.remove('active', 'done');
+    if (currentMod === 'final' || idx < currentIdx) {
+      pill.classList.add('done');
+    } else if (idx === currentIdx) {
+      pill.classList.add('active');
+    }
+  });
+}
+
+function renderStep(idx) {
+  const step = steps[idx];
+
+  // Set CSS var for accent
+  stage.style.setProperty('--accent-current', step.accent);
+
+  // Fade out
+  stepContent.classList.add('fading');
+
+  setTimeout(() => {
+    stepContent.innerHTML = `
+      <div class="step-visual">${step.visual}</div>
+      <div class="step-side">
+        <div class="step-eyebrow">${step.eyebrow}</div>
+        <div class="step-title">${step.title}</div>
+        <div class="step-explanation">${step.explanation}</div>
+        ${step.interaction ? `<div class="interaction-prompt"><span class="icon">▸</span><span>${step.interaction.prompt}</span></div>` : ''}
+        ${step.insight ? `<div class="key-insight"><div class="label">${step.insight.label}</div><div class="text">${step.insight.text}</div></div>` : ''}
+      </div>
+    `;
+
+    // Run onMount if defined
+    if (step.onMount) {
+      setTimeout(step.onMount, 50);
+    }
+
+    stepContent.classList.remove('fading');
+
+    // Update header
+    moduleBadge.textContent = step.badge;
+    stepCounter.textContent = `PASO ${idx + 1} / ${totalSteps}`;
+
+    // Update progress
+    const pct = ((idx + 1) / totalSteps) * 100;
+    progressFill.style.width = `${pct}%`;
+    progressLabel.textContent = `PASO ${idx + 1} DE ${totalSteps}`;
+    progressPercent.textContent = `${Math.round(pct)}%`;
+    topRight.textContent = `PASO ${idx + 1} DE ${totalSteps}`;
+
+    // Update module pills
+    updateModulePills(step.module);
+
+    // Update buttons
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === totalSteps - 1;
+    if (idx === totalSteps - 1) {
+      nextBtn.textContent = '✓ COMPLETADO';
+    } else {
+      nextBtn.textContent = 'SIGUIENTE ▸';
+    }
+
+    // Scroll top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 250);
+}
+
+function next() {
+  if (currentStep < totalSteps - 1) {
+    currentStep++;
+    renderStep(currentStep);
+  }
+}
+
+function prev() {
+  if (currentStep > 0) {
+    currentStep--;
+    renderStep(currentStep);
+  }
+}
+
+prevBtn.addEventListener('click', prev);
+nextBtn.addEventListener('click', next);
+
+// Keyboard
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'ArrowLeft') { e.preventDefault(); prev(); }
+  if (e.code === 'ArrowRight') { e.preventDefault(); next(); }
+});
+
+// Click on module pill to jump
+document.querySelectorAll('.module-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    const mod = pill.dataset.mod;
+    const targetIdx = steps.findIndex(s => s.module === mod);
+    if (targetIdx >= 0) {
+      currentStep = targetIdx;
+      renderStep(currentStep);
+    }
+  });
+});
+
+// Init
+renderStep(0);
+</script>
+
+</body>
+</html>
